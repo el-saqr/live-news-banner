@@ -32,6 +32,29 @@
   ol{color:#ddd;line-height:1.9;padding-inline-start:22px;margin:0}
   .note{background:#2a1a00;border:1px solid #ffcc3355;border-radius:8px;padding:12px 14px;color:#ffe9a8;margin-bottom:18px}
   [dir=rtl] .grid,[dir=rtl] .checks{direction:rtl}
+  .gbtn{padding:8px 14px;border:1px solid #444;border-radius:8px;background:transparent;color:#ddd;font:inherit;font-weight:800;cursor:pointer}
+  [hidden]{display:none !important}
+  /* first-visit language picker */
+  #lp{position:fixed;inset:0;background:#000d;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+  #lp .box{background:#16161b;border:1px solid #333;border-radius:16px;padding:28px 26px;text-align:center;max-width:420px;width:100%}
+  #lp h2{margin:0 0 6px;font-size:24px}
+  #lp p{margin:0 0 20px;color:#aaa}
+  #lp .row{display:flex;gap:12px}
+  #lp .row button{flex:1;padding:16px;border:0;border-radius:10px;background:#e10600;color:#fff;font:inherit;font-weight:800;font-size:19px;cursor:pointer}
+  #lp .row button+button{background:#2a2a30}
+  /* guided tour */
+  #tour{position:fixed;inset:0;z-index:40;pointer-events:none}
+  #spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px #000c;outline:2px solid #e10600;transition:all .3s ease;pointer-events:none}
+  #tip{position:fixed;width:min(340px,calc(100vw - 24px));background:#16161b;border:1px solid #e1060088;border-radius:12px;padding:16px 18px;
+       pointer-events:auto;box-shadow:0 10px 30px #000a;transition:top .3s ease,left .3s ease}
+  #tip h4{margin:0 0 6px;font-size:18px;color:#fff}
+  #tip p{margin:0 0 14px;color:#ccc;font-size:15px;line-height:1.7}
+  #tip .bar{display:flex;align-items:center;gap:8px}
+  #tip .cnt{flex:1;color:#888;font-size:13px}
+  #tip button{padding:8px 14px;border:0;border-radius:8px;font:inherit;font-weight:800;cursor:pointer}
+  #tip .skip{background:transparent;color:#aaa}
+  #tip .back{background:#2a2a30;color:#ddd}
+  #tip .next{background:#e10600;color:#fff}
   @media(max-width:700px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -39,16 +62,16 @@
 <div class="wrap" id="wrap">
   <div class="top">
     <h1 data-t="title"></h1>
-    <div class="tabs"><button class="tab" data-l="en">English</button><button class="tab" data-l="ar">العربية</button></div>
+    <div class="tabs" id="g-tabs"><button class="gbtn" id="guideBtn" data-t="guide"></button><button class="tab" data-l="en">English</button><button class="tab" data-l="ar">العربية</button></div>
   </div>
   <p class="sub" data-t="sub"></p>
 
-  <div class="note" data-t="tiknote"></div>
+  <div class="note" id="g-note" data-t="tiknote"></div>
 
   <div class="preview" id="pv"><iframe id="frame"></iframe></div>
 
   <div class="step" data-t="s1"></div>
-  <div class="grid">
+  <div class="grid" id="g-grid">
     <div><label data-t="brand"></label><input id="brand" value="MY CHANNEL"></div>
     <div><label data-t="color"></label><input id="color" type="color" value="#e10600"></div>
     <div><label data-t="lang"></label><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></div>
@@ -61,19 +84,27 @@
   </div>
 
   <div class="step" data-t="s2"></div>
-  <div class="out"><input id="url" readonly><button class="copy" id="copy" data-t="copy"></button></div>
+  <div class="out" id="g-out"><input id="url" readonly><button class="copy" id="copy" data-t="copy"></button></div>
 
   <div class="step" data-t="s3"></div>
-  <ol data-t="howto"></ol>
+  <ol id="g-howto" data-t="howto"></ol>
 </div>
 
+<div id="lp" hidden><div class="box">
+  <h2>📺 Live News Banner</h2><p>Choose your language · اختر اللغة</p>
+  <div class="row"><button data-pick="ar">العربية</button><button data-pick="en">English</button></div>
+</div></div>
+<div id="tour" hidden><div id="spot"></div><div id="tip">
+  <h4 id="tipT"></h4><p id="tipX"></p>
+  <div class="bar"><span class="cnt" id="tipN"></span><button class="skip" id="tSkip"></button><button class="back" id="tBack"></button><button class="next" id="tNext"></button></div>
+</div></div>
 <script>
 const TXT = {
  en:{ title:'📺 Live News Banner', sub:'A "breaking news" style overlay for TikTok Live.',
   tiknote:'<b>Before you start:</b> TikFinity must be open on your PC and connected to your TikTok account, otherwise the banner will not show any events.',
   s1:'Step 1: Customize your banner', s2:'Step 2: Copy your link', s3:'Step 3: Add it to your streaming app',
   brand:'Channel name (ticker label)', color:'Main color', lang:'Banner language', tag:'Tag text (optional)',
-  welcome:'Welcome headline (optional)', hold:'Seconds per headline', opacity:'News area opacity', topacity:'Ticker bar opacity (channel name strip)', events:'Show events', copy:'Copy', copied:'Copied ✓',
+  welcome:'Welcome headline (optional)', hold:'Seconds per headline', opacity:'News area opacity', topacity:'Ticker bar opacity (channel name strip)', events:'Show events', copy:'Copy', copied:'Copied ✓', guide:'❔ Guide',
   ev:{member:'Joins',like:'Likes',chat:'Comments',gift:'Gifts',follow:'Follows',share:'Shares',subscribe:'Subs'},
   howto:`<li><b>TikTok Live Studio:</b> click <b>Add source</b> → <b>Link</b>, paste your link, set the size to <b>1920 × 300</b>, and place it at the top of the screen.</li>
          <li><b>OBS:</b> add a <b>Browser</b> source, paste the link, width 1920, height 300.</li>
@@ -83,7 +114,7 @@ const TXT = {
   tiknote:'<b>قبل ما تبدأ:</b> لازم يكون برنامج TikFinity مفتوح على جهازك ومربوط بحسابك في تيك توك، وإلا ما راح تظهر أي أحداث على البانر.',
   s1:'الخطوة 1: خصّص البانر', s2:'الخطوة 2: انسخ الرابط', s3:'الخطوة 3: أضفه لبرنامج البث',
   brand:'اسم القناة (يظهر في الشريط)', color:'اللون الرئيسي', lang:'لغة البانر', tag:'نص الشارة (اختياري)',
-  welcome:'رسالة الترحيب (اختياري)', hold:'مدة ظهور كل خبر (بالثواني)', opacity:'شفافية منطقة الأخبار', topacity:'شفافية الشريط السفلي (شريط اسم القناة)', events:'الأحداث المعروضة', copy:'نسخ', copied:'تم النسخ ✓',
+  welcome:'رسالة الترحيب (اختياري)', hold:'مدة ظهور كل خبر (بالثواني)', opacity:'شفافية منطقة الأخبار', topacity:'شفافية الشريط السفلي (شريط اسم القناة)', events:'الأحداث المعروضة', copy:'نسخ', copied:'تم النسخ ✓', guide:'❔ الدليل',
   ev:{member:'الانضمام',like:'اللايكات',chat:'التعليقات',gift:'الهدايا',follow:'المتابعة',share:'المشاركة',subscribe:'الاشتراك'},
   howto:`<li><b>TikTok Live Studio:</b> اضغط <b>Add source</b> ثم <b>Link</b>، الصق الرابط، واجعل المقاس <b>1920 × 300</b>، وضعه أعلى الشاشة.</li>
          <li><b>OBS:</b> أضف مصدر <b>Browser</b>، الصق الرابط، العرض 1920 والارتفاع 300.</li>
@@ -124,7 +155,62 @@ function build(){
 function fit(){ const w=$('pv').offsetWidth; const pw=w; $('frame').style.transform=`scale(${pw/1920})`; $('frame').style.left='0px'; $('pv').style.height=(300*pw/1920+16)+'px'; }
 document.querySelectorAll('.grid > div > input, .grid select').forEach(e=>e.addEventListener('input', build));
 $('copy').onclick = () => { navigator.clipboard.writeText($('url').value); $('copy').textContent = TXT[L].copied; setTimeout(()=>$('copy').textContent=TXT[L].copy,1500); };
+const TOUR = {
+ en:{ skip:'Skip', back:'Back', next:'Next', done:'Done', of:(a,b)=>`Step ${a} of ${b}`, steps:[
+  ['g-tabs','Language','Switch the page between English and Arabic anytime. The ❔ Guide button replays this tour.'],
+  ['g-note','TikFinity first','TikFinity must be open on your PC and connected to your TikTok account, or the banner shows nothing.'],
+  ['pv','Live preview','This preview shows fake events so you can see your banner exactly as it will look.'],
+  ['g-grid','Customize','Set your channel name, color, language, transparency and which events to show. The preview updates instantly.'],
+  ['g-out','Copy your link','Press Copy. This link is your personal banner with all your settings.'],
+  ['g-howto','Add it to your live','In TikTok Live Studio add a Link source, paste the link and set it to 1920 × 300. That is it!'] ]},
+ ar:{ skip:'تخطي', back:'رجوع', next:'التالي', done:'إنهاء', of:(a,b)=>`الخطوة ${a} من ${b}`, steps:[
+  ['g-tabs','اللغة','تقدر تغيّر لغة الصفحة بين العربية والإنجليزية في أي وقت. زر ❔ الدليل يعيد لك هذا الشرح.'],
+  ['g-note','TikFinity أولاً','لازم يكون TikFinity مفتوح على جهازك ومربوط بحسابك في تيك توك، وإلا ما راح يظهر شي على البانر.'],
+  ['pv','معاينة مباشرة','هذه المعاينة تعرض أحداث تجريبية عشان تشوف البانر بالضبط مثل ما راح يظهر في البث.'],
+  ['g-grid','التخصيص','اختر اسم قناتك واللون واللغة والشفافية والأحداث اللي تبي تظهر. المعاينة تتحدث فوراً.'],
+  ['g-out','انسخ رابطك','اضغط نسخ. هذا الرابط هو البانر الخاص فيك بكل إعداداتك.'],
+  ['g-howto','أضفه للبث','في TikTok Live Studio أضف مصدر Link، الصق الرابط واجعل المقاس 1920 × 300. وخلاص!'] ]}
+};
+const store = { get:k=>{ try{return localStorage.getItem(k)}catch(e){return null} }, set:(k,v)=>{ try{localStorage.setItem(k,v)}catch(e){} } };
+let ti = 0;
+function placeTour(){
+  const st = TOUR[L].steps[ti], el = $(st[0]); if (!el) return;
+  const r = el.getBoundingClientRect(), pad = 8, spot = $('spot'), tip = $('tip');
+  Object.assign(spot.style,{top:(r.top-pad)+'px',left:(r.left-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+  const th = tip.offsetHeight, tw = tip.offsetWidth;
+  let top = r.bottom + pad + 12; if (top + th > innerHeight - 10) top = Math.max(10, r.top - pad - 12 - th);
+  let left = Math.min(Math.max(10, r.left), innerWidth - tw - 10);
+  tip.style.top = top + 'px'; tip.style.left = left + 'px';
+}
+function showStep(i){
+  const t = TOUR[L]; ti = i; const st = t.steps[i];
+  $('tip').dir = L==='ar' ? 'rtl' : 'ltr';
+  $('tipT').textContent = st[1]; $('tipX').textContent = st[2]; $('tipN').textContent = t.of(i+1, t.steps.length);
+  $('tSkip').textContent = t.skip; $('tBack').textContent = t.back; $('tBack').hidden = i===0;
+  $('tNext').textContent = i===t.steps.length-1 ? t.done : t.next;
+  $(st[0]).scrollIntoView({block:'center', behavior:'smooth'});
+  placeTour(); setTimeout(placeTour, 350); setTimeout(placeTour, 700);
+}
+function startTour(){ $('tour').hidden = false; showStep(0); }
+function endTour(){ $('tour').hidden = true; store.set('lnb_seen','1'); }
+$('tNext').onclick = () => ti < TOUR[L].steps.length-1 ? showStep(ti+1) : endTour();
+$('tBack').onclick = () => ti > 0 && showStep(ti-1);
+$('tSkip').onclick = endTour;
+$('guideBtn').onclick = startTour;
+addEventListener('scroll', ()=>{ if(!$('tour').hidden) placeTour(); }, {passive:true});
+addEventListener('resize', ()=>{ if(!$('tour').hidden) placeTour(); });
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ store.set('lnb_lang', b.dataset.l); if(!$('tour').hidden) showStep(ti); }));
+
+const savedLang = store.get('lnb_lang');
+if (savedLang) L = savedLang;
 setLang(L); addEventListener('resize', fit); fit(); build();
+if (!store.get('lnb_seen')){
+  $('lp').hidden = false;
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    store.set('lnb_lang', b.dataset.pick); setLang(b.dataset.pick); $('lang').value = b.dataset.pick; build();
+    $('lp').hidden = true; startTour();
+  });
+}
 </script>
 </body>
 </html>
