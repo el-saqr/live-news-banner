@@ -4,6 +4,14 @@ A free "breaking news" style banner overlay for TikTok Live. It shows joins, lik
 
 بانر مجاني بستايل "خبر عاجل" لبث تيك توك المباشر. يعرض الانضمامات واللايكات والتعليقات والهدايا والمتابعات والمشاركات كأخبار عاجلة، مع شريط أخبار متحرك ومؤقت للبث. يدعم العربية والإنجليزية.
 
+## Use it online (no install) / استخدمه أونلاين بدون تحميل
+
+**https://el-saqr.github.io/live-news-banner/**
+
+Open the link, customize your banner, copy your link into TikTok Live Studio. TikFinity must be open on your PC.
+
+افتح الرابط، خصّص البانر، وانسخ رابطك إلى TikTok Live Studio. لازم يكون TikFinity مفتوح على جهازك.
+
 ## What's inside / المحتويات
 
 - `1-HOW-TO-SETUP.html`: setup guide (English + Arabic). Open it first. / دليل التركيب، افتحه أولاً.
