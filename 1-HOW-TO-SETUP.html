@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live News Banner - How to set up</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Cairo',sans-serif;background:#0d0d10;color:#eee}
+  .wrap{max-width:820px;margin:auto;padding:28px 20px 50px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:30px}
+  .sub{color:#aaa;margin:4px 0 24px}
+  .tabs{display:flex;gap:8px}
+  .tab{padding:8px 16px;border:0;border-radius:8px;background:#222;color:#ccc;font:inherit;font-weight:800;cursor:pointer}
+  .tab.on{background:#e10600;color:#fff}
+  .card{background:#16161b;border:1px solid #2a2a30;border-radius:12px;padding:18px 22px;margin-bottom:16px}
+  .card h2{margin:0 0 10px;font-size:21px;display:flex;gap:10px;align-items:center}
+  .num{background:#e10600;color:#fff;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  ol,ul{line-height:1.9;color:#ddd;padding-inline-start:22px;margin:0}
+  code{background:#000;padding:2px 7px;border-radius:5px;color:#ffcc33;direction:ltr;display:inline-block}
+  .note{background:#2a1a00;border:1px solid #ffcc3355;border-radius:8px;padding:10px 14px;color:#ffe9a8;margin-top:12px}
+  a{color:#ff6b6b}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="top">
+    <h1 data-t="title"></h1>
+    <div class="tabs"><button class="tab" data-l="en">English</button><button class="tab" data-l="ar">العربية</button></div>
+  </div>
+  <p class="sub" data-t="sub"></p>
+  <div id="body"></div>
+</div>
+<script>
+const TXT = {
+en:{ title:'📺 Live News Banner: Setup Guide', sub:'Follow these steps in order. It takes about 5 minutes, one time only.',
+body:`
+<div class="card"><h2><span class="num">0</span> What's in this package</h2>
+ <ul><li><b><bdi dir="ltr">1-HOW-TO-SETUP.html</bdi></b>: this guide.</li>
+     <li><b><bdi dir="ltr">2-news-banner</bdi></b> folder: the banner itself. Do not rename or change the files inside it.</li></ul></div>
+
+<div class="card"><h2><span class="num">1</span> Install and run TikFinity</h2>
+ <ol><li>Download <b>TikFinity</b> from <a href="https://tikfinity.zerody.one" target="_blank">tikfinity.zerody.one</a> and install it on your PC.</li>
+     <li>Open it and connect it to your TikTok username.</li>
+     <li>Keep TikFinity open every time you go live. The banner gets joins, likes, comments and gifts from it.</li></ol></div>
+
+<div class="card"><h2><span class="num">2</span> Put the banner online with Netlify (free)</h2>
+ <ol><li>Go to <a href="https://www.netlify.com" target="_blank">netlify.com</a> and create a free account.</li>
+     <li>Click <b>Add new project</b> → <b>Deploy manually</b>.</li>
+     <li>Drag the <b><bdi dir="ltr">2-news-banner</bdi></b> folder and drop it in the upload area.</li>
+     <li>Wait a few seconds. Netlify gives you a link like <code>https://your-name.netlify.app</code>.</li>
+     <li>Open that link. The banner setup page will open.</li></ol>
+ <div class="note"><b>Why Netlify?</b> TikTok Live Studio does not accept files saved on your PC. The banner needs an online link that starts with <b>https://</b>.</div></div>
+
+<div class="card"><h2><span class="num">3</span> Customize and add it to your live</h2>
+ <ol><li>On the setup page, choose your channel name, color and language.</li>
+     <li>Copy your link and follow the instructions on that page to add it to TikTok Live Studio or OBS.</li></ol>
+ <div class="note">Save your Netlify link somewhere. You can open it anytime to change your settings.</div></div>` },
+
+ar:{ title:'📺 بانر الأخبار العاجلة: دليل التركيب', sub:'اتبع الخطوات بالترتيب. تاخذ حوالي 5 دقائق ومرة وحدة بس.',
+body:`
+<div class="card"><h2><span class="num">0</span> محتويات الملف</h2>
+ <ul><li><b><bdi dir="ltr">1-HOW-TO-SETUP.html</bdi></b>: هذا الدليل.</li>
+     <li>مجلد <b><bdi dir="ltr">2-news-banner</bdi></b>: البانر نفسه. لا تغيّر اسمه ولا الملفات اللي داخله.</li></ul></div>
+
+<div class="card"><h2><span class="num">1</span> حمّل وشغّل TikFinity</h2>
+ <ol><li>حمّل برنامج <b>TikFinity</b> من <a href="https://tikfinity.zerody.one" target="_blank">tikfinity.zerody.one</a> وثبّته على جهازك.</li>
+     <li>افتحه واربطه باسم حسابك في تيك توك.</li>
+     <li>خلّي TikFinity مفتوح كل مرة تبث. البانر ياخذ منه الانضمامات واللايكات والتعليقات والهدايا.</li></ol></div>
+
+<div class="card"><h2><span class="num">2</span> ارفع البانر أونلاين عن طريق Netlify (مجاني)</h2>
+ <ol><li>ادخل على <a href="https://www.netlify.com" target="_blank">netlify.com</a> وأنشئ حساب مجاني.</li>
+     <li>اضغط <b>Add new project</b> ثم <b>Deploy manually</b>.</li>
+     <li>اسحب مجلد <b><bdi dir="ltr">2-news-banner</bdi></b> وأفلته في منطقة الرفع.</li>
+     <li>انتظر ثواني. Netlify يعطيك رابط مثل <code>https://your-name.netlify.app</code>.</li>
+     <li>افتح الرابط، راح تفتح لك صفحة إعداد البانر.</li></ol>
+ <div class="note"><b>ليش Netlify؟</b> برنامج TikTok Live Studio ما يقبل ملفات محفوظة على جهازك. البانر يحتاج رابط أونلاين يبدأ بـ <b>https://</b>.</div></div>
+
+<div class="card"><h2><span class="num">3</span> خصّص البانر وأضفه للبث</h2>
+ <ol><li>في صفحة الإعداد، اختر اسم قناتك واللون واللغة.</li>
+     <li>انسخ الرابط واتبع التعليمات الموجودة في نفس الصفحة لإضافته إلى TikTok Live Studio أو OBS.</li></ol>
+ <div class="note">احفظ رابط Netlify عندك. تقدر تفتحه أي وقت وتغيّر الإعدادات.</div></div>` }
+};
+function setLang(l){
+  const t = TXT[l];
+  document.getElementById('wrap').dir = l==='ar' ? 'rtl' : 'ltr'; document.documentElement.lang = l;
+  document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML = t[e.dataset.t]);
+  document.getElementById('body').innerHTML = t.body;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+setLang((navigator.language||'').startsWith('ar') ? 'ar' : 'en');
+</script>
+</body>
+</html>

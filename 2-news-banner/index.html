@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live News Banner - Setup</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Cairo',sans-serif;background:#0d0d10;color:#eee}
+  .wrap{max-width:960px;margin:auto;padding:28px 20px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:30px}
+  p.sub{margin:4px 0 22px;color:#aaa}
+  .tabs{display:flex;gap:8px}
+  .tab{padding:8px 16px;border:0;border-radius:8px;background:#222;color:#ccc;font:inherit;font-weight:800;cursor:pointer}
+  .tab.on{background:#e10600;color:#fff}
+  .preview{background:repeating-conic-gradient(#1a1a1a 0 25%,#222 0 50%) 0 0/20px 20px;
+           border-radius:12px;overflow:hidden;position:relative}
+  .preview iframe{border:0;width:1920px;height:300px;transform-origin:0 0;position:absolute;left:0;top:0}
+  .step{color:#e10600;font-weight:800;margin:26px 0 10px;font-size:20px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label{display:block;font-size:14px;color:#bbb;margin-bottom:6px}
+  input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#18181d;color:#fff;font:inherit}
+  input[type=color]{height:46px;padding:4px}
+  input[type=range]{border:0;background:none;height:46px}
+  .checks{display:flex;flex-wrap:wrap;gap:14px}
+  .checks label{display:flex;gap:6px;align-items:center;color:#ddd;margin:0}
+  .checks input{width:auto}
+  .out{display:flex;gap:8px;direction:ltr}
+  .out input{font-family:monospace;font-size:13px}
+  .copy{padding:10px 20px;border:0;border-radius:8px;background:#e10600;color:#fff;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+  ol{color:#ddd;line-height:1.9;padding-inline-start:22px;margin:0}
+  .note{background:#2a1a00;border:1px solid #ffcc3355;border-radius:8px;padding:12px 14px;color:#ffe9a8;margin-bottom:18px}
+  [dir=rtl] .grid,[dir=rtl] .checks{direction:rtl}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="top">
+    <h1 data-t="title"></h1>
+    <div class="tabs"><button class="tab" data-l="en">English</button><button class="tab" data-l="ar">العربية</button></div>
+  </div>
+  <p class="sub" data-t="sub"></p>
+
+  <div class="note" data-t="tiknote"></div>
+
+  <div class="preview" id="pv"><iframe id="frame"></iframe></div>
+
+  <div class="step" data-t="s1"></div>
+  <div class="grid">
+    <div><label data-t="brand"></label><input id="brand" value="MY CHANNEL"></div>
+    <div><label data-t="color"></label><input id="color" type="color" value="#e10600"></div>
+    <div><label data-t="lang"></label><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+    <div><label data-t="tag"></label><input id="tag" placeholder="عاجل / BREAKING"></div>
+    <div><label data-t="welcome"></label><input id="welcome"></div>
+    <div><label><span data-t="opacity"></span> <b id="opv">93%</b></label><input id="opacity" type="range" min="0" max="100" value="93" style="padding:0;accent-color:#e10600"></div>
+    <div><label><span data-t="topacity"></span> <b id="topv">93%</b></label><input id="topacity" type="range" min="0" max="100" value="93" style="padding:0;accent-color:#e10600"></div>
+    <div><label data-t="hold"></label><input id="hold" type="number" min="1" max="10" step="0.5" value="3.5"></div>
+    <div style="grid-column:1/-1"><label data-t="events"></label><div class="checks" id="ev"></div></div>
+  </div>
+
+  <div class="step" data-t="s2"></div>
+  <div class="out"><input id="url" readonly><button class="copy" id="copy" data-t="copy"></button></div>
+
+  <div class="step" data-t="s3"></div>
+  <ol data-t="howto"></ol>
+</div>
+
+<script>
+const TXT = {
+ en:{ title:'📺 Live News Banner', sub:'A "breaking news" style overlay for TikTok Live.',
+  tiknote:'<b>Before you start:</b> TikFinity must be open on your PC and connected to your TikTok account, otherwise the banner will not show any events.',
+  s1:'Step 1: Customize your banner', s2:'Step 2: Copy your link', s3:'Step 3: Add it to your streaming app',
+  brand:'Channel name (ticker label)', color:'Main color', lang:'Banner language', tag:'Tag text (optional)',
+  welcome:'Welcome headline (optional)', hold:'Seconds per headline', opacity:'News area opacity', topacity:'Ticker bar opacity (channel name strip)', events:'Show events', copy:'Copy', copied:'Copied ✓',
+  ev:{member:'Joins',like:'Likes',chat:'Comments',gift:'Gifts',follow:'Follows',share:'Shares',subscribe:'Subs'},
+  howto:`<li><b>TikTok Live Studio:</b> click <b>Add source</b> → <b>Link</b>, paste your link, set the size to <b>1920 × 300</b>, and place it at the top of the screen.</li>
+         <li><b>OBS:</b> add a <b>Browser</b> source, paste the link, width 1920, height 300.</li>
+         <li>Go live. Joins, likes, comments and gifts will appear on the banner automatically.</li>
+         <li>If you change any setting above, copy the new link and replace the old one.</li>` },
+ ar:{ title:'📺 بانر الأخبار العاجلة', sub:'بانر بستايل "خبر عاجل" لبث تيك توك المباشر.',
+  tiknote:'<b>قبل ما تبدأ:</b> لازم يكون برنامج TikFinity مفتوح على جهازك ومربوط بحسابك في تيك توك، وإلا ما راح تظهر أي أحداث على البانر.',
+  s1:'الخطوة 1: خصّص البانر', s2:'الخطوة 2: انسخ الرابط', s3:'الخطوة 3: أضفه لبرنامج البث',
+  brand:'اسم القناة (يظهر في الشريط)', color:'اللون الرئيسي', lang:'لغة البانر', tag:'نص الشارة (اختياري)',
+  welcome:'رسالة الترحيب (اختياري)', hold:'مدة ظهور كل خبر (بالثواني)', opacity:'شفافية منطقة الأخبار', topacity:'شفافية الشريط السفلي (شريط اسم القناة)', events:'الأحداث المعروضة', copy:'نسخ', copied:'تم النسخ ✓',
+  ev:{member:'الانضمام',like:'اللايكات',chat:'التعليقات',gift:'الهدايا',follow:'المتابعة',share:'المشاركة',subscribe:'الاشتراك'},
+  howto:`<li><b>TikTok Live Studio:</b> اضغط <b>Add source</b> ثم <b>Link</b>، الصق الرابط، واجعل المقاس <b>1920 × 300</b>، وضعه أعلى الشاشة.</li>
+         <li><b>OBS:</b> أضف مصدر <b>Browser</b>، الصق الرابط، العرض 1920 والارتفاع 300.</li>
+         <li>ابدأ البث. الانضمامات واللايكات والتعليقات والهدايا تظهر على البانر تلقائياً.</li>
+         <li>إذا غيّرت أي إعداد من الأعلى، انسخ الرابط الجديد وبدّله مكان القديم.</li>` }
+};
+const $ = id => document.getElementById(id);
+let L = (navigator.language||'').startsWith('ar') ? 'ar' : 'en';
+
+function setLang(l){
+  L = l; const t = TXT[l];
+  $('wrap').dir = l==='ar' ? 'rtl' : 'ltr'; document.documentElement.lang = l;
+  document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML = t[e.dataset.t]);
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
+  const checked = {}; $('ev').querySelectorAll('input').forEach(i=>checked[i.dataset.k]=i.checked);
+  $('ev').innerHTML = Object.entries(t.ev).map(([k,v])=>`<label><input type="checkbox" data-k="${k}" ${checked[k]===false?'':'checked'}> ${v}</label>`).join('');
+  $('ev').querySelectorAll('input').forEach(i=>i.addEventListener('input', build));
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+
+const base = new URL('banner.html', location.href).href;
+let tm;
+function build(){
+  const q = new URLSearchParams();
+  q.set('brand', $('brand').value.trim() || 'LIVE');
+  q.set('color', $('color').value.replace('#',''));
+  q.set('lang', $('lang').value);
+  if ($('tag').value.trim()) q.set('tag', $('tag').value.trim());
+  if ($('welcome').value.trim()) q.set('welcome', $('welcome').value.trim());
+  q.set('hold', Math.round(+$('hold').value * 1000));
+  q.set('opacity', $('opacity').value); $('opv').textContent = $('opacity').value + '%';
+  q.set('topacity', $('topacity').value); $('topv').textContent = $('topacity').value + '%';
+  const off = [...$('ev').querySelectorAll('input')].filter(i=>!i.checked).map(i=>i.dataset.k);
+  if (off.length) q.set('hide', off.join(','));
+  $('url').value = base + '?' + q;
+  clearTimeout(tm); tm = setTimeout(()=>{ $('frame').src = base + '?' + q + '&demo=1'; }, 400);
+}
+function fit(){ const w=$('pv').offsetWidth; const pw=w; $('frame').style.transform=`scale(${pw/1920})`; $('frame').style.left='0px'; $('pv').style.height=(300*pw/1920+16)+'px'; }
+document.querySelectorAll('.grid > div > input, .grid select').forEach(e=>e.addEventListener('input', build));
+$('copy').onclick = () => { navigator.clipboard.writeText($('url').value); $('copy').textContent = TXT[L].copied; setTimeout(()=>$('copy').textContent=TXT[L].copy,1500); };
+setLang(L); addEventListener('resize', fit); fit(); build();
+</script>
+</body>
+</html>
